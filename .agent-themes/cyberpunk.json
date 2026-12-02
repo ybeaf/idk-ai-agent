@@ -1,0 +1,29 @@
+{
+  "id": "cyberpunk",
+  "name": "Cyberpunk",
+  "author": "Ultra-Lightweight AI Agent",
+  "version": "1.0.0",
+  "compatibility": ">=1.0.0",
+  "colors": {
+    "primaryBg": "#0a0a1e",
+    "secondaryBg": "#1a0a2e",
+    "text": "#00ffef",
+    "accent": "#ff00a9",
+    "border": "#1a0a2e"
+  },
+  "typography": {
+    "fontFamily": "Orbitron, monospace",
+    "fontSize": "0.9rem",
+    "lineHeight": "1.4"
+  },
+  "components": {
+    "chatMessageBg": "#0a0a1e",
+    "inputBg": "#1a0a2e",
+    "buttonBg": "#3a0a3d"
+  },
+  "effects": {
+    "transparency": 0.7,
+    "borderRadius": "2px"
+  },
+  "assets": []
+}

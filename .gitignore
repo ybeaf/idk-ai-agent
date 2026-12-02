@@ -1,0 +1,8 @@
+﻿node_modules/
+dist/
+dist_verify/
+*.zip
+.env
+.env.local
+*.log
+.DS_Store
