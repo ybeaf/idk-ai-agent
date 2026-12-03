@@ -1,72 +1,84 @@
-import { EventEmitter } from 'node:events';
-import fs from 'node:fs';
-import path from 'node:path';
-import { ThemeMetadata } from './types.js';
-
-const THEME_DIR = './.agent-themes';
-const DEFAULT_THEME = 'dark-terminal';
-
-export interface ThemeStoreEventMap {
-  changed: [themeId: string];
-  loaded: [theme: ThemeMetadata];
+export interface ThemeMetadata {
+  id: string;
+  name: string;
+  author: string;
+  version: string;
+  compatibility: string;
+  colors: {
+    primaryBg: string;
+    secondaryBg: string;
+    text: string;
+    accent: string;
+    border: string;
+  };
+  typography: {
+    fontFamily: string;
+    fontSize: string;
+    lineHeight: string;
+  };
+  components: {
+    chatMessageBg: string;
+    inputBg: string;
+    buttonBg: string;
+  };
+  effects: {
+    transparency: number;
+    borderRadius: string;
+  };
+  assets: string[];
 }
 
-export type ThemeStoreEvent =
-  | { type: 'changed'; themeId: string }
-  | { type: 'loaded'; theme: ThemeMetadata };
+type ThemeListener = (themeId: string) => void;
 
-export class ThemeStore extends EventEmitter<ThemeStoreEventMap> {
-  private currentThemeId: string = DEFAULT_THEME;
+export class ThemeStore {
+  private currentThemeId: string = 'dark-terminal';
   private themes = new Map<string, ThemeMetadata>();
+  private listeners = new Set<ThemeListener>();
 
   constructor() {
-    super();
-    this.loadFromDisk();
+    this.loadFromLocalStorage();
     this.loadBuiltInThemes();
   }
 
-  private loadFromDisk(): void {
+  private loadFromLocalStorage(): void {
     try {
-      if (!fs.existsSync(THEME_DIR)) return;
-      const files = fs.readdirSync(THEME_DIR).filter(f => f.endsWith('.json'));
-      for (const file of files) {
-        try {
-          const data = JSON.parse(
-            fs.readFileSync(path.join(THEME_DIR, file), 'utf-8')
-          );
-          const theme: ThemeMetadata = data;
-          this.themes.set(theme.id, theme);
-          if (!this.currentThemeId) {
-            this.currentThemeId = theme.id;
+      const stored = localStorage.getItem('agent-themes');
+      if (stored) {
+        const themesData = JSON.parse(stored);
+        if (themesData && themesData.themes) {
+          for (const [id, theme] of Object.entries(themesData.themes)) {
+            this.themes.set(id, theme);
           }
-        } catch {
-          // skip corrupted theme files
         }
       }
-    } catch {}
+    } catch (e) {
+      // ignore errors
+    }
   }
 
   private persistCurrent(): void {
     const theme = this.themes.get(this.currentThemeId);
     if (theme) {
       try {
-        if (!fs.existsSync(THEME_DIR)) {
-          fs.mkdirSync(THEME_DIR, { recursive: true });
-        }
-        fs.writeFileSync(
-          path.join(THEME_DIR, `${this.currentThemeId}.json`),
-          JSON.stringify(theme, null, 2)
-        );
-        this.emit('changed', this.currentThemeId);
+        localStorage.setItem('agent-themes', JSON.stringify({
+          themes: Object.fromEntries(this.themes)
+        }));
       } catch {}
     }
+  }
+
+  onChange(listener: ThemeListener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
   }
 
   setTheme(themeId: string): void {
     if (!this.themes.has(themeId)) return;
     this.currentThemeId = themeId;
     this.persistCurrent();
-    this.emit('changed', themeId);
+    for (const listener of this.listeners) {
+      listener(themeId);
+    }
   }
 
   getCurrentTheme(): ThemeMetadata | undefined {
@@ -77,7 +89,7 @@ export class ThemeStore extends EventEmitter<ThemeStoreEventMap> {
     return Array.from(this.themes.values());
   }
 
-  private loadBuiltInThemes(): void {
+  loadBuiltInThemes(): void {
     // Build-in themes are pre-registered; can also load from disk
     // For now, register the Winamp-inspired default
     const winampTheme: ThemeMetadata = {
@@ -110,9 +122,6 @@ export class ThemeStore extends EventEmitter<ThemeStoreEventMap> {
       assets: ['winamp-logo.png'],
     };
     this.themes.set(winampTheme.id, winampTheme);
-    if (!this.currentThemeId) {
-      this.currentThemeId = winampTheme.id;
-    }
 
     // Dark terminal theme
     const darkTerminal: ThemeMetadata = {
@@ -145,9 +154,6 @@ export class ThemeStore extends EventEmitter<ThemeStoreEventMap> {
       assets: [],
     };
     this.themes.set(darkTerminal.id, darkTerminal);
-    if (!this.currentThemeId) {
-      this.currentThemeId = darkTerminal.id;
-    }
 
     // Cyberpunk theme
     const cyberpunk: ThemeMetadata = {
@@ -180,9 +186,6 @@ export class ThemeStore extends EventEmitter<ThemeStoreEventMap> {
       assets: [],
     };
     this.themes.set(cyberpunk.id, cyberpunk);
-    if (!this.currentThemeId) {
-      this.currentThemeId = cyberpunk.id;
-    }
 
     // Monochrome theme
     const monochrome: ThemeMetadata = {
@@ -215,9 +218,6 @@ export class ThemeStore extends EventEmitter<ThemeStoreEventMap> {
       assets: [],
     };
     this.themes.set(monochrome.id, monochrome);
-    if (!this.currentThemeId) {
-      this.currentThemeId = monochrome.id;
-    }
 
     // Ultra Minimal theme
     const ultraMinimal: ThemeMetadata = {
@@ -250,12 +250,6 @@ export class ThemeStore extends EventEmitter<ThemeStoreEventMap> {
       assets: [],
     };
     this.themes.set(ultraMinimal.id, ultraMinimal);
-    if (!this.currentThemeId) {
-      this.currentThemeId = ultraMinimal.id;
-    }
-
-    this.persistCurrent();
-    this.emit('loaded', this.getCurrentTheme()!);
   }
 }
 

@@ -1,31 +1,29 @@
 import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { resolve } from 'path';
 
+// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [svelte()],
-  root: '.',
+  base: './', // Required for Electron file:// protocol
   build: {
     outDir: 'dist',
-    sourcemap: true,
-    minify: 'esbuild',
+    emptyOutDir: true,
+    sourcemap: false,
+    minify: true,
+    target: 'esnext',
   },
   resolve: {
     alias: {
-      $core: resolve('./src/core'),
-      $ui: resolve('./src/ui'),
-      $providers: resolve('./src/providers'),
-      $firewalls: resolve('./src/firewalls'),
-      $compaction: resolve('./src/compaction'),
-      $tools: resolve('./src/tools'),
-      $workspace: resolve('./src/workspace'),
-      $memory: resolve('./src/memory'),
-      $themes: resolve('./src/themes'),
-      $models: resolve('./src/models'),
+      $core: '/src/core',
+      $ui: '/src/ui',
+      $providers: '/src/providers',
+      $firewalls: '/src/firewalls',
+      $compaction: '/src/compaction',
+      $tools: '/src/tools',
+      $workspace: '/src/workspace',
+      $memory: '/src/memory',
+      $themes: '/src/themes',
+      $models: '/src/models',
     },
-  },
-  server: {
-    port: 5173,
-    open: true,
   },
 });

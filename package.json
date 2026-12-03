@@ -12,13 +12,26 @@
     "lint": "eslint src --ext .ts,.svelte",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "electron:build": "electron-builder"
+  },
+  "electron": {
+    "builder": {
+      "appId": "com.ultralightweightagent",
+      "targetOs": ["Windows"],
+      "winExe": true,
+      "debug": false,
+      "distDir": "./dist",
+      "defaultZIPFile": "Ultra-Lightweight-Agent.exe",
+      "nodeIntegration": false,
+      "contextIsolation": true
+    }
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.18.0",
     "@google/generative-ai": "^0.24.0",
     "@modelcontextprotocol/sdk": "^1.0.0",
-    "better-sqlite3": "^11.3.0",
+
     "chokidar": "^3.5.3",
     "commander": "^12.0.0",
     "cross-spawn": "^7.0.3",

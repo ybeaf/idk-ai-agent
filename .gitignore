@@ -6,3 +6,4 @@ dist_verify/
 .env.local
 *.log
 .DS_Store
+.aider*
